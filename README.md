@@ -3,7 +3,7 @@
 A modern full-stack web application built around a REST API architecture,
 a responsive frontend, and a PostgreSQL database.
 
-> **Project status:** Under development — repository initialization phase.
+> **Project status:** Under development — Django backend initialized.
 
 ## Project Overview
 
@@ -40,30 +40,58 @@ and frontend, with communication through a REST API.
 - Automate integration and deployment workflows.
 - Follow professional software engineering and DevOps practices.
 
-## Planned Project Structure
+## Backend structure
 
 ```text
-django-fullstack-platform/
-├── backend/       # Django and REST API
-├── frontend/      # Vue.js or Angular application
-├── .gitignore
-└── README.md
+backend/
+├── config/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── manage.py
+└── requirements.txt
 ```
 
-The backend and frontend directories will be introduced during
-future development phases.
+Local development uses SQLite. Git ignores the generated database and virtual environment.
 
-## Getting Started
+## Windows PowerShell setup
 
-The project is currently in its initial configuration phase.
+Verified with Python 3.12.14 and Django 5.2.20 LTS on Linux.
+From the repository root, create the environment once with Python 3.12 installed.
 
-Installation instructions, environment configuration, and development
-commands will be documented as the application is implemented.
+```powershell
+Set-Location backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+### Run locally
+
+In a new shell, return to `backend` and activate the environment again.
+Generate a temporary key for this session. Changing it invalidates previously
+signed data. Django requires a nonempty key and defaults to debug mode off.
+Only enable debug mode locally. No .env file is loaded.
+
+```powershell
+$env:DJANGO_SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(64))"
+$env:DJANGO_DEBUG = "true"
+python manage.py check
+python manage.py migrate
+python manage.py test
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open [the welcome page](http://127.0.0.1:8000/) and press Ctrl+C to stop the server.
+If port 8000 is occupied, use `python manage.py runserver 127.0.0.1:18452`
+and open http://127.0.0.1:18452/ instead. No application tests exist yet.
 
 ## Development Roadmap
 
 - [x] Repository initialization
-- [ ] Django backend setup
+- [x] Django backend setup
 - [ ] PostgreSQL integration
 - [ ] REST API development
 - [ ] Frontend setup
@@ -77,3 +105,7 @@ commands will be documented as the application is implemented.
 
 Sensitive credentials, environment variables, private keys, and local
 configuration files must never be committed to version control.
+
+## Local Development
+
+The backend supports local development using Python virtual environments.
