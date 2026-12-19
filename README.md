@@ -3,7 +3,7 @@
 A modern full-stack web application built around a REST API architecture,
 a responsive frontend, and a PostgreSQL database.
 
-> **Project status:** Under development — Django backend initialized.
+> **Project status:** Under development — Django and Angular initialized.
 
 ## Project Overview
 
@@ -20,7 +20,7 @@ and frontend, with communication through a REST API.
 | Backend Language | Python |
 | Backend Framework | Django |
 | REST API | Django REST Framework |
-| Frontend | Vue.js or Angular (to be decided) |
+| Frontend | Angular, TypeScript, HTML and SCSS |
 | Database | PostgreSQL |
 | Caching | Redis |
 | Authentication | JSON Web Tokens (JWT) |
@@ -40,23 +40,37 @@ and frontend, with communication through a REST API.
 - Automate integration and deployment workflows.
 - Follow professional software engineering and DevOps practices.
 
-## Backend structure
+## Repository structure
 
 ```text
-backend/
-├── config/
-│   ├── __init__.py
-│   ├── asgi.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── manage.py
-└── requirements.txt
+django-fullstack-platform/
+├── .gitignore
+├── README.md
+├── backend/
+│   ├── config/ (__init__.py, asgi.py, settings.py, urls.py, wsgi.py)
+│   ├── manage.py
+│   └── requirements.txt
+└── frontend/
+    ├── .editorconfig
+    ├── .prettierrc
+    ├── angular.json
+    ├── package.json
+    ├── package-lock.json
+    ├── tsconfig.json, tsconfig.app.json, tsconfig.spec.json
+    ├── public/favicon.ico
+    └── src/
+        ├── index.html
+        ├── main.ts
+        ├── styles.scss
+        └── app/
+            ├── app.ts, app.html, app.scss
+            ├── app.config.ts, app.routes.ts
+            └── app.spec.ts
 ```
 
 Local development uses SQLite. Git ignores the generated database and virtual environment.
 
-## Windows PowerShell setup
+## Django on Windows PowerShell
 
 Verified with Python 3.12.14 and Django 5.2.20 LTS on Linux.
 From the repository root, create the environment once with Python 3.12 installed.
@@ -88,13 +102,42 @@ Open [the welcome page](http://127.0.0.1:8000/) and press Ctrl+C to stop the ser
 If port 8000 is occupied, use `python manage.py runserver 127.0.0.1:18452`
 and open http://127.0.0.1:18452/ instead. No application tests exist yet.
 
+## Angular on Windows PowerShell
+
+Use Node.js 24 LTS (24.15.0 or later in the 24.x series) with npm 11.
+Verified on Linux with Node.js 24.22.3, npm 11.19.1, Angular 22.3.4,
+Angular CLI 22.3.2 and TypeScript 6.0.3.
+The project uses standalone components, client-side routing and SCSS.
+
+To run both servers, leave Django running at http://127.0.0.1:8000/
+in the first terminal. Open a second PowerShell terminal at the repository root.
+
+```powershell
+Set-Location frontend
+npm ci
+npm start
+```
+
+Open http://localhost:4200/. The welcome page runs independently.
+API communication with Django is planned for a later step.
+Keep secrets out of browser code. Use Ctrl+C in each terminal to stop its server.
+
+From `frontend`, run the unit tests once and create a production build in `dist/`.
+
+```powershell
+npm test -- --watch=false
+npm run build
+```
+
+Use `npx ng generate --help` to explore the local CLI's scaffolding options.
+
 ## Development Roadmap
 
 - [x] Repository initialization
 - [x] Django backend setup
 - [ ] PostgreSQL integration
 - [ ] REST API development
-- [ ] Frontend setup
+- [x] Angular frontend setup
 - [ ] JWT authentication
 - [ ] Redis caching
 - [ ] Docker integration
