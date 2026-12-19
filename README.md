@@ -105,3 +105,7 @@ and open http://127.0.0.1:18452/ instead. No application tests exist yet.
 
 Sensitive credentials, environment variables, private keys, and local
 configuration files must never be committed to version control.
+
+## Local Development
+
+The backend supports local development using Python virtual environments.
