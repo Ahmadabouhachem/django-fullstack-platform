@@ -167,3 +167,16 @@ logs/
 *.bak
 *.pid
 *.pid.lock
+
+# Angular tooling and local editor files
+/frontend/bazel-out
+/frontend/connect.lock
+/frontend/typings
+.sass-cache/
+__screenshots__/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
