@@ -44,6 +44,11 @@ staticfiles/
 *.sql.gz
 *.sql.bak
 pgdata/
+*.backup
+*.sql
+*.pgdump
+pgpass.conf
+postgres-data/
 
 # ==========================================
 # Environment variables and secrets

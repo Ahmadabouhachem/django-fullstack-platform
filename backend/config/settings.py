@@ -3,18 +3,23 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+load_dotenv(BASE_DIR / ".env", override=False, interpolate=False)
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
-if not SECRET_KEY.strip():
-    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY before running Django.")
 
+def required_env(name):
+    value = os.getenv(name)
+    if not value or not value.strip():
+        raise ImproperlyConfigured(f"Set {name} in backend/.env or the environment.")
+    return value
+
+
+SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 DEBUG = os.environ.get("DJANGO_DEBUG", "").strip().lower() == "true"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
@@ -64,10 +69,18 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+db_port = required_env("DB_PORT")
+if not (db_port.isascii() and db_port.isdigit() and len(db_port) <= 5 and 1 <= int(db_port) <= 65535):
+    raise ImproperlyConfigured("DB_PORT must be an integer from 1 to 65535.")
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": required_env("DB_NAME"),
+        "USER": required_env("DB_USER"),
+        "PASSWORD": required_env("DB_PASSWORD"),
+        "HOST": required_env("DB_HOST"),
+        "PORT": db_port,
     }
 }
 
