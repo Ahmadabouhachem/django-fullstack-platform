@@ -3,7 +3,7 @@
 A modern full-stack web application built around a REST API architecture,
 a responsive frontend, and a PostgreSQL database.
 
-> **Project status:** Under development — Django, Angular and PostgreSQL configured.
+> **Project status:** Under development — Django REST Framework v1 health endpoint available alongside Angular and PostgreSQL.
 
 ## Project Overview
 
@@ -47,6 +47,7 @@ django-fullstack-platform/
 ├── .gitignore
 ├── README.md
 ├── backend/
+│   ├── api/ (__init__.py, urls.py, views.py, tests.py)
 │   ├── .env.example (copy to ignored .env)
 │   ├── config/ (__init__.py, asgi.py, settings.py, urls.py, wsgi.py)
 │   ├── manage.py
@@ -72,7 +73,7 @@ django-fullstack-platform/
 ## PostgreSQL and Django on Windows
 
 Django 5.2.20 uses PostgreSQL exclusively. Verified on Linux with Python 3.12.14
-and PostgreSQL 17.12. Angular must use a future Django API. Never put database
+and PostgreSQL 17.12. Angular must use the Django API. Never put database
 credentials in Angular or connect the browser directly to PostgreSQL.
 
 ### Before switching an existing checkout
@@ -186,8 +187,7 @@ are specific to psql. Reconnect to pick up UTC.
 
 ### Configure the backend
 
-Before merge, from backend run `git switch feature/configure-postgresql`.
-After merge, stay on updated main. The following commands preserve an existing
+These commands preserve an existing
 .env and never print the generated key or password. Enter the **django_app**
 password when prompted. If .env already exists, review missing fields privately
 using [.env.example](backend/.env.example). Keep existing secrets.
@@ -201,7 +201,8 @@ if (-not (Test-Path .env)) {
 }
 ```
 
-The key signs Django data. DB_NAME and DB_USER select the database and login.
+Fill in DB_NAME=django_fullstack_db and DB_USER=django_app in backend/.env.
+Use DB_HOST=127.0.0.1 for IPv4. The key signs Django data. DB_NAME and DB_USER select the database and login.
 DB_PASSWORD authenticates it at DB_HOST and DB_PORT (127.0.0.1:5432).
 OS variables override backend/.env. Start a fresh terminal to clear old
 session overrides. Debug defaults off. Enable it only for local development.
@@ -224,7 +225,7 @@ $env:DJANGO_DEBUG = 'true'
 & $python manage.py runserver 127.0.0.1:8000
 ```
 
-Open http://127.0.0.1:8000/ and stop with Ctrl+C. If busy, substitute 18452
+Open http://127.0.0.1:8000/api/v1/health/ and stop with Ctrl+C. If busy, substitute 18452
 in the command and URL. In pgAdmin refresh Databases → django_fullstack_db →
 Schemas → public → Tables. Run these queries in that database's Query Tool
 or psql. The admin session shows its own user. Connect as django_app to check
@@ -245,6 +246,49 @@ AND tablename IN ('django_migrations','django_content_type','django_session',
   separate disposable test database owned by a dedicated test login. Use
   isolated test settings and `test --keepdb`. Keep CREATEDB disabled for django_app.
 
+
+## REST API v1
+
+From `backend` with PostgreSQL running and the environment configured above,
+run the following in PowerShell. Tests use DRF's APIClient with database access
+blocked. Django's development server still checks migrations at startup.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python manage.py check
+& $python manage.py test
+$env:DJANGO_DEBUG = 'true'
+& $python manage.py runserver 127.0.0.1:8000
+```
+
+In a second terminal run `Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/`.
+The public GET returns HTTP 200 and this JSON.
+
+```json
+{"status":"ok","message":"API is running successfully","version":"v1"}
+```
+
+This checks process liveness only. It skips authentication and database queries.
+HEAD and OPTIONS are supported. Writes return 405. Add v1 routes to
+`backend/api/urls.py`. New DRF views require authenticated sessions by default.
+Keep CSRF checks for session writes. Add JWT later through the authentication
+class list. JSON is the only parser and renderer. DRF handles API exceptions
+with standard status codes and JSON detail or field errors. Generic list views
+paginate by 25 using `?page=2`.
+
+Set `CORS_ALLOWED_ORIGINS` in backend/.env to comma-separated exact origins
+including scheme and port. If omitted, debug mode allows http://localhost:4200
+and non-debug mode allows none. An empty value disables cross-origin access.
+Only /api/ routes receive CORS headers. Cross-origin cookies are disabled.
+
+Anonymous traffic is limited to 60 requests per minute per IP, including health
+probes. Authenticated users get 300 per minute. Excess requests return 429.
+The default cache is per process and the client IP comes from the direct peer.
+Before deploying, configure trusted proxies, shared throttling and upstream
+rate limits. Set production hosts, disable debug, enforce HTTPS, enable secure
+session and CSRF cookies, then configure HSTS after verifying TLS.
+Run `python manage.py check --deploy` against deployment settings.
 
 ## Angular on Windows PowerShell
 
@@ -280,7 +324,7 @@ Use `npx ng generate --help` to explore the local CLI's scaffolding options.
 - [x] Repository initialization
 - [x] Django backend setup
 - [x] PostgreSQL integration
-- [ ] REST API development
+- [x] REST API foundation and health check
 - [x] Angular frontend setup
 - [ ] JWT authentication
 - [ ] Redis caching
