@@ -10,7 +10,7 @@ django-cors-headers==4.9.0
 
 
 '''
-Django Backend:
+Django Back-end:
 cd "$HOME\Projects\django-fullstack-platform\backend"
 $env:Path = "C:\Program Files\PostgreSQL\19\bin;$env:Path"
 $env:PSYCOPG_IMPL = "python"
@@ -19,21 +19,19 @@ $env:DJANGO_DEBUG = "true"
 - API: http://127.0.0.1:8000/api/v1/health/
 - Admin: http://127.0.0.1:8000/admin/
 _____
-
-Angular Frontend: 
+Angular Front-end: 
 cd "$HOME\Projects\django-fullstack-platform\frontend"
 npm.cmd start
 - Frontend: http://localhost:4200/
-
 ____
-
 Git:
+git branch --show-current
+git add -A
+git status
 git add .
 git commit -m "feat: update configuration files, remove unnecessary comments, and add Angular API integration"
 git push
-bit status
-git branch
+git log -1 --oneline
 git switch -c feature/angular-api-integration
 git push -u origin feature/angular-api-integration
-
 '''

@@ -1,0 +1,35 @@
+main {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at top, #def6eb, #fafcfb 65%);
+  text-align: center;
+}
+
+svg {
+  width: 4rem;
+  color: #087354;
+}
+
+h1 {
+  margin: 1rem 0;
+  color: #10382f;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+p {
+  color: #405d56;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+a {
+  color: #087354;
+  font-weight: 600;
+  text-decoration: none;
+}
