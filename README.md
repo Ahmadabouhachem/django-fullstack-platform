@@ -3,7 +3,7 @@
 A modern full-stack web application built around a REST API architecture,
 a responsive frontend, and a PostgreSQL database.
 
-> **Project status:** Under development — Django, Angular and PostgreSQL configured.
+> **Project status:** Under development — Django REST Framework v1 health endpoint available alongside Angular and PostgreSQL.
 
 ## Project Overview
 
@@ -45,7 +45,7 @@ and frontend, with communication through a REST API.
 - [x] Repository initialization
 - [x] Django backend setup
 - [x] PostgreSQL integration
-- [ ] REST API development
+- [x] REST API foundation and health check
 - [x] Angular frontend setup
 - [ ] JWT authentication
 - [ ] Redis caching
