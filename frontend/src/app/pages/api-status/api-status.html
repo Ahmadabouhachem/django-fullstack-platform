@@ -1,0 +1,51 @@
+<main class="api-page">
+
+  <section class="api-card">
+
+    <a routerLink="/" class="back-link">
+      ← Back to Home
+    </a>
+
+    <h1>API Status</h1>
+
+    <code>GET /api/v1/health/</code>
+
+    <div role="status">
+
+      @if (loading()) {
+        <p>Connecting to Django API...</p>
+      }
+
+      @if (response(); as data) {
+        <div class="success">
+          <h2>{{ data.status === 'ok' ? 'Connected' : 'Unhealthy' }}</h2>
+
+          <p>Status: {{ data.status }}</p>
+          <p>Message: {{ data.message }}</p>
+          <p>Version: {{ data.version }}</p>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="error">
+          <h2>Connection failed</h2>
+
+          <p>Unable to connect to the Django API.</p>
+          <p>Please check your backend server.</p>
+        </div>
+      }
+
+    </div>
+
+    <button
+      type="button"
+      (click)="checkConnection()"
+      [disabled]="loading()">
+
+      Check Again
+
+    </button>
+
+  </section>
+
+</main>
